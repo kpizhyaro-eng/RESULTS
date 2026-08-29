@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Result Platform | 4-Year Academic Record</title>
+  <meta name="description" content="My Result Platform - Personal Academic Results & GPA Vault for tracking Year 1 to Year 4 courses, GPA, CGPA, result slips, and academic transcripts.">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+</head>
+<body>
+  <div id="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand-header">
+        <div class="brand-icon">
+          <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+        <div>
+          <h1 class="brand-title">My Result Platform</h1>
+          <div class="brand-sub"><i class="fa-solid fa-shield-halved"></i> Academic Vault</div>
+        </div>
+      </div>
+
+      <div class="nav-section-label">Main Menu</div>
+      <ul class="nav-menu">
+        <li class="nav-item active" data-view="dashboard">
+          <button id="nav-btn-dashboard"><i class="fa-solid fa-chart-pie"></i> Overview Dashboard</button>
+        </li>
+      </ul>
+
+      <div class="nav-section-label">Academic Years</div>
+      <ul class="nav-menu">
+        <li class="nav-item" data-view="year1">
+          <button id="nav-btn-year1"><i class="fa-solid fa-1"></i> Year 1 (Freshman)</button>
+        </li>
+        <li class="nav-item" data-view="year2">
+          <button id="nav-btn-year2"><i class="fa-solid fa-2"></i> Year 2 (Sophomore)</button>
+        </li>
+        <li class="nav-item" data-view="year3">
+          <button id="nav-btn-year3"><i class="fa-solid fa-3"></i> Year 3 (Junior)</button>
+        </li>
+        <li class="nav-item" data-view="year4">
+          <button id="nav-btn-year4"><i class="fa-solid fa-4"></i> Year 4 (Senior)</button>
+        </li>
+      </ul>
+
+      <div class="nav-section-label">Tools & Records</div>
+      <ul class="nav-menu">
+        <li class="nav-item" data-view="documents">
+          <button id="nav-btn-documents"><i class="fa-solid fa-folder-open"></i> Result Slips & Docs</button>
+        </li>
+        <li class="nav-item" data-view="calculator">
+          <button id="nav-btn-calculator"><i class="fa-solid fa-calculator"></i> GPA Goal Estimator</button>
+        </li>
+        <li class="nav-item" data-view="transcript">
+          <button id="nav-btn-transcript"><i class="fa-solid fa-file-invoice"></i> Academic Transcript</button>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="student-mini-profile" id="btn-open-profile-modal" style="cursor: pointer;" title="Click to edit profile">
+          <div class="avatar" id="sidebar-avatar">KJ</div>
+          <div class="student-info">
+            <div class="student-name" id="sidebar-student-name">Jude Kofi</div>
+            <div class="student-id" id="sidebar-student-id">ID: 10894820</div>
+          </div>
+          <i class="fa-solid fa-pen-to-square" style="margin-left: auto; color: var(--text-subtle); font-size: 0.8rem;"></i>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <!-- Top Action Bar -->
+      <div class="top-bar">
+        <div>
+          <h2 class="page-header-title" id="page-title">Academic Dashboard</h2>
+          <p class="page-header-subtitle" id="page-subtitle">Cumulative progress across Year 1 through Year 4</p>
+        </div>
+        <div class="header-actions">
+          <!-- Light / Dark Theme Switcher -->
+          <div class="theme-switch-toggle" id="theme-switch-container">
+            <button type="button" class="theme-switch-btn active" id="btn-theme-dark" title="Dark Mode (Black)">
+              <i class="fa-solid fa-moon"></i> Dark
+            </button>
+            <button type="button" class="theme-switch-btn" id="btn-theme-light" title="Light Mode (White)">
+              <i class="fa-solid fa-sun"></i> Light
+            </button>
+          </div>
+
+          <button class="btn btn-primary btn-sm" id="btn-quick-pdf" onclick="app.downloadTranscriptPDF()" title="Download Official PDF Transcript">
+            <i class="fa-solid fa-file-pdf"></i> Download PDF
+          </button>
+          <button class="btn btn-secondary btn-sm" id="btn-export-json" title="Export Backup Data JSON">
+            <i class="fa-solid fa-download"></i> Backup JSON
+          </button>
+          <button class="btn btn-secondary btn-sm" id="btn-import-trigger" title="Import Backup Data">
+            <i class="fa-solid fa-upload"></i> Import
+          </button>
+          <input type="file" id="input-import-json" accept=".json" style="display: none;">
+          
+          <button class="btn btn-emerald btn-sm" id="btn-open-upload-modal">
+            <i class="fa-solid fa-file-arrow-up"></i> Upload Slip
+          </button>
+          <button class="btn btn-secondary btn-sm" id="btn-open-add-course">
+            <i class="fa-solid fa-plus"></i> Add Course
+          </button>
+        </div>
+      </div>
+
+      <!-- DASHBOARD VIEW -->
+      <section id="view-dashboard" class="view-panel active">
+        <!-- Hero Summary Banner -->
+        <div class="summary-banner">
+          <div class="banner-grid">
+            <div class="cgpa-display-box">
+              <div class="cgpa-label">Cumulative GPA (CGPA)</div>
+              <div class="cgpa-val" id="dash-cgpa-val">3.78</div>
+              <div class="standing-badge" id="dash-standing-badge">
+                <i class="fa-solid fa-award"></i> First Class Honors Standing
+              </div>
+            </div>
+            <div>
+              <h3 style="font-family: var(--font-display); font-size: 1.3rem; margin-bottom: 0.5rem;" id="dash-student-welcome">
+                Welcome back, <span id="dash-student-name">Jude Kofi</span>!
+              </h3>
+              <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.25rem;">
+                Program: <strong id="dash-student-major" style="color: var(--text-main);">B.Sc. Computer Science</strong> &bull; 
+                Institution: <strong id="dash-student-uni" style="color: var(--text-main);">University of Technology</strong>
+              </p>
+              
+              <div class="stats-grid-row">
+                <div class="stat-card-mini">
+                  <span class="label"><i class="fa-solid fa-book-open"></i> Total Courses</span>
+                  <span class="value" id="dash-total-courses">24</span>
+                  <span class="subtext">Passed across 4 Years</span>
+                </div>
+                <div class="stat-card-mini">
+                  <span class="label"><i class="fa-solid fa-clock"></i> Credits Earned</span>
+                  <span class="value" id="dash-total-credits">72</span>
+                  <span class="subtext">Total Credit Hours</span>
+                </div>
+                <div class="stat-card-mini">
+                  <span class="label"><i class="fa-solid fa-paperclip"></i> Result Slips</span>
+                  <span class="value" id="dash-total-documents">6</span>
+                  <span class="subtext">Uploaded Archives</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="charts-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i class="fa-solid fa-chart-line"></i> Semester GPA Progression Trend</h3>
+              <span style="font-size: 0.8rem; color: var(--text-muted);">Year 1 to Year 4</span>
+            </div>
+            <div class="chart-container" id="gpa-chart-container">
+              <!-- Rendered via JS SVG -->
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i class="fa-solid fa-pie-chart"></i> Grade Distribution</h3>
+            </div>
+            <div class="chart-container" id="grade-distribution-container">
+              <!-- Rendered via JS SVG -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Summary of Semesters -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fa-solid fa-layer-group"></i> 4-Year Academic Progression Summary</h3>
+            <button class="btn btn-secondary btn-sm" id="btn-reset-demo" style="font-size: 0.75rem;">
+              <i class="fa-solid fa-rotate"></i> Reset to Sample Data
+            </button>
+          </div>
+          <div class="table-responsive">
+            <table class="courses-table">
+              <thead>
+                <tr>
+                  <th>Academic Level</th>
+                  <th>Semester</th>
+                  <th>Total Courses</th>
+                  <th>Credits</th>
+                  <th>Semester GPA</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="dash-progression-tbody">
+                <!-- Populated via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- YEAR 1 VIEW -->
+      <section id="view-year1" class="view-panel">
+        <div class="year-accordion">
+          <!-- Year 1 Sem 1 -->
+          <div class="semester-block" id="block-year1-sem1">
+            <div class="semester-header">
+              <div class="semester-title">
+                <i class="fa-solid fa-calendar-check" style="color: var(--accent-primary);"></i>
+                Year 1 - Semester 1
+                <span class="semester-badge">Freshman Year</span>
+              </div>
+              <div class="semester-metrics">
+                <div class="metric-pill">Credits: <span id="y1s1-credits">0</span></div>
+                <div class="metric-pill gpa-pill">GPA: <span id="y1s1-gpa">0.00</span></div>
+                <button class="btn btn-secondary btn-sm" onclick="app.downloadSemesterPDF('year1', 'sem1')" title="Download PDF Result Slip">
+                  <i class="fa-solid fa-file-pdf"></i> Export PDF
+                </button>
+                <button class="btn btn-primary btn-sm" onclick="app.openAddCourseModal('year1', 'sem1')">
+                  <i class="fa-solid fa-plus"></i> Add Course
+                </button>
+                <button class="btn btn-danger-subtle btn-sm" onclick="app.deleteSemesterResults('year1', 'sem1')" title="Delete all course results for this semester">
+                  <i class="fa-solid fa-trash-can"></i> Clear Semester
+                </button>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="courses-table">
+                <thead>
+                  <tr>
+                    <th>Course Code</th>
+                    <th>Course Title</th>
+                    <th>Credits</th>
+                    <th>Grade</th>
+                    <th>Score %</th>
+                    <th>Grade Points</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-year1-sem1">
+                  <!-- Rendered JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Year 1 Sem 2 -->
+          <div class="semester-block" id="block-year1-sem2">
+            <div class="semester-header">
+              <div class="semester-title">
+                <i class="fa-solid fa-calendar-check" style="color: var(--accent-emerald);"></i>
+                Year 1 - Semester 2
+                <span class="semester-badge">Freshman Year</span>
+              </div>
+              <div class="semester-metrics">
+                <div class="metric-pill">Credits: <span id="y1s2-credits">0</span></div>
+                <div class="metric-pill gpa-pill">GPA: <span id="y1s2-gpa">0.00</span></div>
+                <button class="btn btn-secondary btn-sm" onclick="app.downloadSemesterPDF('year1', 'sem2')" title="Download PDF Result Slip">
+                  <i class="fa-solid fa-file-pdf"></i> Export PDF
+                </button>
+                <button class="btn btn-primary btn-sm" onclick="app.openAddCourseModal('year1', 'sem2')">
+                  <i class="fa-solid fa-plus"></i> Add Course
+                </button>
+                <button class="btn btn-danger-subtle btn-sm" onclick="app.deleteSemesterResults('year1', 'sem2')" title="Delete all course results for this semester">
+                  <i class="fa-solid fa-trash-can"></i> Clear Semester
+                </button>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="courses-table">
+                <thead>
+                  <tr>
+                    <th>Course Code</th>
+                    <th>Course Title</th>
+                    <th>Credits</th>
+                    <th>Grade</th>
+                    <th>Score %</th>
+                    <th>Grade Points</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-year1-sem2">
+                  <!-- Rendered JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- YEAR 2 VIEW -->
+      <section id="view-year2" class="view-panel">
+        <div class="year-accordion">
+          <!-- Year 2 Sem 1 -->
+          <div class="semester-block" id="block-year2-sem1">
+            <div class="semester-header">
+              <div class="semester-title">
+                <i class="fa-solid fa-calendar-check" style="color: var(--accent-primary);"></i>
+                Year 2 - Semester 1
+                <span class="semester-badge">Sophomore Year</span>
+              </div>
+              <div class="semester-metrics">
+                <div class="metric-pill">Credits: <span id="y2s1-credits">0</span></div>
+                <div class="metric-pill gpa-pill">GPA: <span id="y2s1-gpa">0.00</span></div>
+                <button class="btn btn-secondary btn-sm" onclick="app.downloadSemesterPDF('year2', 'sem1')" title="Download PDF Result Slip">
+                  <i class="fa-solid fa-file-pdf"></i> Export PDF
+                </button>
+                <button class="btn btn-primary btn-sm" onclick="app.openAddCourseModal('year2', 'sem1')">
+                  <i class="fa-solid fa-plus"></i> Add Course
+                </button>
+                <button class="btn btn-danger-subtle btn-sm" onclick="app.deleteSemesterResults('year2', 'sem1')" title="Delete all course results for this semester">
+                  <i class="fa-solid fa-trash-can"></i> Clear Semester
+                </button>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="courses-table">
+                <thead>
+                  <tr>
+                    <th>Course Code</th>
+                    <th>Course Title</th>
+                    <th>Credits</th>
+                    <th>Grade</th>
+                    <th>Score %</th>
+                    <th>Grade Points</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-year2-sem1">
+                  <!-- Rendered JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Year 2 Sem 2 -->
+          <div class="semester-block" id="block-year2-sem2">
+            <div class="semester-header">
+              <div class="semester-title">
+                <i class="fa-solid fa-calendar-check" style="color: var(--accent-emerald);"></i>
+                Year 2 - Semester 2
+                <span class="semester-badge">Sophomore Year</span>
+              </div>
+              <div class="semester-metrics">
+                <div class="metric-pill">Credits: <span id="y2s2-credits">0</span></div>
+                <div class="metric-pill gpa-pill">GPA: <span id="y2s2-gpa">0.00</span></div>
+                <button class="btn btn-secondary btn-sm" onclick="app.downloadSemesterPDF('year2', 'sem2')" title="Download PDF Result Slip">
+                  <i class="fa-solid fa-file-pdf"></i> Export PDF
+                </button>
+                <button class="btn btn-primary btn-sm" onclick="app.openAddCourseModal('year2', 'sem2')">
+                  <i class="fa-solid fa-plus"></i> Add Course
+                </button>
+                <button class="btn btn-danger-subtle btn-sm" onclick="app.deleteSemesterResults('year2', 'sem2')" title="Delete all course results for this semester">
+                  <i class="fa-solid fa-trash-can"></i> Clear Semester
+                </button>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="courses-table">
+                <thead>
+                  <tr>
+                    <th>Course Code</th>
+                    <th>Course Title</th>
+                    <th>Credits</th>
+                    <th>Grade</th>
+                    <th>Score %</th>
+                    <th>Grade Points</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-year2-sem2">
+                  <!-- Rendered JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- YEAR 3 VIEW -->
+      <section id="view-year3" class="view-panel">
+        <div class="year-accordion">
+          <!-- Year 3 Sem 1 -->
+          <div class="semester-block" id="block-year3-sem1">
+            <div class="semester-header">
+              <div class="semester-title">
+                <i class="fa-solid fa-calendar-check" style="color: var(--accent-primary);"></i>
+                Year 3 - Semester 1
+                <span class="semester-badge">Junior Year</span>
+              </div>
+              <div class="semester-metrics">
+                <div class="metric-pill">Credits: <span id="y3s1-credits">0</span></div>
+                <div class="metric-pill gpa-pill">GPA: <span id="y3s1-gpa">0.00</span></div>
+                <button class="btn btn-secondary btn-sm" onclick="app.downloadSemesterPDF('year3', 'sem1')" title="Download PDF Result Slip">
+                  <i class="fa-solid fa-file-pdf"></i> Export PDF
+                </button>
+                <button class="btn btn-primary btn-sm" onclick="app.openAddCourseModal('year3', 'sem1')">
+                  <i class="fa-solid fa-plus"></i> Add Course
+                </button>
+                <button class="btn btn-danger-subtle btn-sm" onclick="app.deleteSemesterResults('year3', 'sem1')" title="Delete all course results for this semester">
+                  <i class="fa-solid fa-trash-can"></i> Clear Semester
+                </button>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="courses-table">
+                <thead>
+                  <tr>
+                    <th>Course Code</th>
+                    <th>Course Title</th>
+                    <th>Credits</th>
+                    <th>Grade</th>
+                    <th>Score %</th>
+                    <th>Grade Points</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-year3-sem1">
+                  <!-- Rendered JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Year 3 Sem 2 -->
+          <div class="semester-block" id="block-year3-sem2">
+            <div class="semester-header">
+              <div class="semester-title">
+                <i class="fa-solid fa-calendar-check" style="color: var(--accent-emerald);"></i>
+                Year 3 - Semester 2
+                <span class="semester-badge">Junior Year</span>
+              </div>
+              <div class="semester-metrics">
+                <div class="metric-pill">Credits: <span id="y3s2-credits">0</span></div>
+                <div class="metric-pill gpa-pill">GPA: <span id="y3s2-gpa">0.00</span></div>
+                <button class="btn btn-secondary btn-sm" onclick="app.downloadSemesterPDF('year3', 'sem2')" title="Download PDF Result Slip">
+                  <i class="fa-solid fa-file-pdf"></i> Export PDF
+                </button>
+                <button class="btn btn-primary btn-sm" onclick="app.openAddCourseModal('year3', 'sem2')">
+                  <i class="fa-solid fa-plus"></i> Add Course
+                </button>
+                <button class="btn btn-danger-subtle btn-sm" onclick="app.deleteSemesterResults('year3', 'sem2')" title="Delete all course results for this semester">
+                  <i class="fa-solid fa-trash-can"></i> Clear Semester
+                </button>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="courses-table">
+                <thead>
+                  <tr>
+                    <th>Course Code</th>
+                    <th>Course Title</th>
+                    <th>Credits</th>
+                    <th>Grade</th>
+                    <th>Score %</th>
+                    <th>Grade Points</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-year3-sem2">
+                  <!-- Rendered JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- YEAR 4 VIEW -->
+      <section id="view-year4" class="view-panel">
+        <div class="year-accordion">
+          <!-- Year 4 Sem 1 -->
+          <div class="semester-block" id="block-year4-sem1">
+            <div class="semester-header">
+              <div class="semester-title">
+                <i class="fa-solid fa-graduation-cap" style="color: var(--accent-amber);"></i>
+                Year 4 - Semester 1
+                <span class="semester-badge" style="background: rgba(245, 158, 11, 0.2); color: var(--accent-amber);">Senior Year</span>
+              </div>
+              <div class="semester-metrics">
+                <div class="metric-pill">Credits: <span id="y4s1-credits">0</span></div>
+                <div class="metric-pill gpa-pill">GPA: <span id="y4s1-gpa">0.00</span></div>
+                <button class="btn btn-secondary btn-sm" onclick="app.downloadSemesterPDF('year4', 'sem1')" title="Download PDF Result Slip">
+                  <i class="fa-solid fa-file-pdf"></i> Export PDF
+                </button>
+                <button class="btn btn-primary btn-sm" onclick="app.openAddCourseModal('year4', 'sem1')">
+                  <i class="fa-solid fa-plus"></i> Add Course
+                </button>
+                <button class="btn btn-danger-subtle btn-sm" onclick="app.deleteSemesterResults('year4', 'sem1')" title="Delete all course results for this semester">
+                  <i class="fa-solid fa-trash-can"></i> Clear Semester
+                </button>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="courses-table">
+                <thead>
+                  <tr>
+                    <th>Course Code</th>
+                    <th>Course Title</th>
+                    <th>Credits</th>
+                    <th>Grade</th>
+                    <th>Score %</th>
+                    <th>Grade Points</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-year4-sem1">
+                  <!-- Rendered JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Year 4 Sem 2 -->
+          <div class="semester-block" id="block-year4-sem2">
+            <div class="semester-header">
+              <div class="semester-title">
+                <i class="fa-solid fa-graduation-cap" style="color: var(--accent-amber);"></i>
+                Year 4 - Semester 2
+                <span class="semester-badge" style="background: rgba(245, 158, 11, 0.2); color: var(--accent-amber);">Final Graduation Semester</span>
+              </div>
+              <div class="semester-metrics">
+                <div class="metric-pill">Credits: <span id="y4s2-credits">0</span></div>
+                <div class="metric-pill gpa-pill">GPA: <span id="y4s2-gpa">0.00</span></div>
+                <button class="btn btn-secondary btn-sm" onclick="app.downloadSemesterPDF('year4', 'sem2')" title="Download PDF Result Slip">
+                  <i class="fa-solid fa-file-pdf"></i> Export PDF
+                </button>
+                <button class="btn btn-primary btn-sm" onclick="app.openAddCourseModal('year4', 'sem2')">
+                  <i class="fa-solid fa-plus"></i> Add Course
+                </button>
+                <button class="btn btn-danger-subtle btn-sm" onclick="app.deleteSemesterResults('year4', 'sem2')" title="Delete all course results for this semester">
+                  <i class="fa-solid fa-trash-can"></i> Clear Semester
+                </button>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="courses-table">
+                <thead>
+                  <tr>
+                    <th>Course Code</th>
+                    <th>Course Title</th>
+                    <th>Credits</th>
+                    <th>Grade</th>
+                    <th>Score %</th>
+                    <th>Grade Points</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-year4-sem2">
+                  <!-- Rendered JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DOCUMENTS ARCHIVE VIEW -->
+      <section id="view-documents" class="view-panel">
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fa-solid fa-cloud-arrow-up"></i> Upload & Save Result Slips</h3>
+            <button class="btn btn-emerald btn-sm" onclick="app.openModal('modal-upload')">
+              <i class="fa-solid fa-plus"></i> Upload PDF Slip
+            </button>
+          </div>
+          <div class="dropzone" id="file-dropzone">
+            <i class="fa-solid fa-file-pdf dropzone-icon"></i>
+            <div class="dropzone-text">Click or drag & drop result slips, transcripts, or certificates</div>
+            <div class="dropzone-subtext">Supports PDF, PNG, JPG files &bull; Automatically saved offline in your browser vault</div>
+            <input type="file" id="file-input-element" accept="application/pdf,image/*" style="display: none;">
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header" style="flex-wrap: wrap; gap: 1rem;">
+            <h3 class="card-title"><i class="fa-solid fa-box-archive"></i> Archived Result Slips Vault</h3>
+            <div style="display: flex; gap: 0.75rem; align-items: center; flex: 1; max-width: 520px; margin-left: auto;">
+              <div class="search-box-wrapper" style="flex: 1; position: relative;">
+                <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-subtle); font-size: 0.85rem;"></i>
+                <input type="text" id="doc-search-input" class="form-input" style="padding-left: 2.2rem; height: 38px; font-size: 0.85rem;" placeholder="Search saved result slips...">
+              </div>
+              <select id="doc-filter-year" class="form-select" style="width: 140px; height: 38px; font-size: 0.85rem;">
+                <option value="all">All Years</option>
+                <option value="year1">Year 1</option>
+                <option value="year2">Year 2</option>
+                <option value="year3">Year 3</option>
+                <option value="year4">Year 4</option>
+                <option value="general">General</option>
+              </select>
+              <span class="semester-badge" id="doc-count-badge">0 Files Saved</span>
+            </div>
+          </div>
+          <div class="document-grid" id="document-grid-container">
+            <!-- Rendered via JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- TARGET GPA ESTIMATOR VIEW -->
+      <section id="view-calculator" class="view-panel">
+        <div class="calculator-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i class="fa-solid fa-bullseye"></i> Target CGPA Calculator</h3>
+            </div>
+            <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+              Calculate the average GPA you need in remaining courses to graduate with your desired Target CGPA.
+            </p>
+
+            <form id="form-target-calculator">
+              <div class="form-group">
+                <label class="form-label">Current CGPA</label>
+                <input type="number" step="0.01" class="form-input" id="calc-current-cgpa" readonly>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Current Total Earned Credits</label>
+                <input type="number" class="form-input" id="calc-current-credits" readonly>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Target CGPA Goal</label>
+                  <input type="number" step="0.01" min="0" max="4.0" class="form-input" id="calc-target-cgpa" value="3.80" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Remaining Credits to Take</label>
+                  <input type="number" class="form-input" id="calc-remaining-credits" value="18" required>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width: 100%;">
+                <i class="fa-solid fa-calculator"></i> Calculate Required Target GPA
+              </button>
+            </form>
+          </div>
+
+          <div class="calc-result-box card">
+            <i class="fa-solid fa-award" style="font-size: 3rem; color: var(--accent-amber); margin-bottom: 1rem;"></i>
+            <div style="font-size: 0.85rem; text-transform: uppercase; color: var(--text-muted); font-weight: 600;">
+              Required Average GPA Needed
+            </div>
+            <div id="calc-required-gpa-display" style="font-family: var(--font-display); font-size: 3.5rem; font-weight: 800; color: white; margin: 0.5rem 0;">
+              3.85
+            </div>
+            <p id="calc-feasibility-note" style="font-size: 0.9rem; color: var(--accent-emerald); font-weight: 500;">
+              Achievable! You need an average grade of A/A- in remaining credits.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ACADEMIC TRANSCRIPT VIEW -->
+      <section id="view-transcript" class="view-panel">
+        <div class="no-print" style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.03); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+          <div>
+            <h3 style="font-size: 1.1rem; font-family: var(--font-display);"><i class="fa-solid fa-file-pdf" style="color: var(--accent-rose);"></i> Official Academic Transcript PDF</h3>
+            <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.25rem;">
+              Generated directly from your verified student grades. Export or print for university applications & official submissions.
+            </p>
+          </div>
+          <div style="display: flex; gap: 0.75rem; align-items: center;">
+            <button class="btn btn-primary" onclick="app.downloadTranscriptPDF()">
+              <i class="fa-solid fa-file-pdf"></i> Download PDF Transcript
+            </button>
+            <button class="btn btn-secondary" onclick="window.print()">
+              <i class="fa-solid fa-print"></i> Print Transcript
+            </button>
+          </div>
+        </div>
+
+        <div class="card transcript-paper" id="transcript-paper-content">
+          <div class="transcript-header-print">
+            <h1 style="font-size: 1.8rem; text-transform: uppercase; font-family: serif; letter-spacing: 1px;">OFFICIAL ACADEMIC TRANSCRIPT</h1>
+            <p style="font-size: 1rem; font-weight: bold; margin-top: 0.2rem;" id="trans-university-name">UNIVERSITY OF TECHNOLOGY</p>
+            <p style="font-size: 0.85rem; color: #555;">Office of Academic Records & Student Registry</p>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; font-size: 0.9rem;">
+            <div>
+              <p><strong>Student Name:</strong> <span id="trans-student-name">Jude Kofi</span></p>
+              <p><strong>Student Registration ID:</strong> <span id="trans-student-id">10894820</span></p>
+              <p><strong>Degree Program:</strong> <span id="trans-student-major">B.Sc. Computer Science</span></p>
+            </div>
+            <div style="text-align: right;">
+              <p><strong>Date Issued:</strong> <span id="trans-issue-date">August 28, 2026</span></p>
+              <p><strong>Cumulative GPA:</strong> <span id="trans-cgpa">3.78 / 4.00</span></p>
+              <p><strong>Academic Status:</strong> <span id="trans-standing">First Class Honors Standing</span></p>
+            </div>
+          </div>
+
+          <div id="transcript-semesters-container">
+            <!-- Rendered semester tables for print JS -->
+          </div>
+
+          <div style="margin-top: 3rem; display: flex; justify-content: space-between; align-items: flex-end; padding-top: 1rem; border-top: 1px solid #ccc;">
+            <div>
+              <p style="font-size: 0.8rem; color: #666;">This transcript is generated directly from the My Result Platform Verified Student Vault.</p>
+            </div>
+            <div style="text-align: center; border-top: 1px dashed #000; width: 220px; padding-top: 0.4rem;">
+              <p style="font-size: 0.85rem; font-weight: bold;">Registrar's Signature</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ADD / EDIT COURSE MODAL -->
+  <div class="modal-overlay" id="modal-course">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-course-title">Add Course Result</h3>
+        <button class="modal-close" onclick="app.closeModal('modal-course')">&times;</button>
+      </div>
+      <form id="form-course">
+        <input type="hidden" id="course-id">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Academic Year</label>
+            <select class="form-select" id="course-year" required>
+              <option value="year1">Year 1 (Freshman)</option>
+              <option value="year2">Year 2 (Sophomore)</option>
+              <option value="year3">Year 3 (Junior)</option>
+              <option value="year4">Year 4 (Senior)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Semester</label>
+            <select class="form-select" id="course-sem" required>
+              <option value="sem1">Semester 1</option>
+              <option value="sem2">Semester 2</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Course Code (e.g. CPSC 101)</label>
+            <input type="text" class="form-input" id="course-code" placeholder="e.g. DCIT 101" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Credit Hours</label>
+            <input type="number" min="1" max="10" class="form-input" id="course-credits" value="3" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Course Title</label>
+          <input type="text" class="form-input" id="course-title-input" placeholder="e.g. Introduction to Computer Science" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Grade</label>
+            <select class="form-select" id="course-grade" required>
+              <option value="A">A (4.0 - Excellent)</option>
+              <option value="B+">B+ (3.5 - Very Good)</option>
+              <option value="B">B (3.0 - Good)</option>
+              <option value="C+">C+ (2.5 - Average)</option>
+              <option value="C">C (2.0 - Satisfactory)</option>
+              <option value="D+">D+ (1.5 - Pass)</option>
+              <option value="D">D (1.0 - Low Pass)</option>
+              <option value="F">F (0.0 - Fail)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Score Percentage (Optional)</label>
+            <input type="number" min="0" max="100" class="form-input" id="course-score" placeholder="e.g. 85">
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
+          <button type="button" class="btn btn-secondary" onclick="app.closeModal('modal-course')">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Save Course Result</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- UPLOAD RESULT SLIP MODAL -->
+  <div class="modal-overlay" id="modal-upload">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Upload Result Slip Document</h3>
+        <button class="modal-close" onclick="app.closeModal('modal-upload')">&times;</button>
+      </div>
+      <form id="form-upload-doc">
+        <div class="form-group">
+          <label class="form-label">Document Title / Description</label>
+          <input type="text" class="form-input" id="doc-title-input" placeholder="e.g. Year 2 Semester 1 Official Result Slip" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Associated Year</label>
+            <select class="form-select" id="doc-year-select">
+              <option value="year1">Year 1</option>
+              <option value="year2">Year 2</option>
+              <option value="year3">Year 3</option>
+              <option value="year4">Year 4</option>
+              <option value="general">General Transcript / Certificate</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Associated Semester</label>
+            <select class="form-select" id="doc-sem-select">
+              <option value="sem1">Semester 1</option>
+              <option value="sem2">Semester 2</option>
+              <option value="all">Full Year</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Select File (PDF, PNG, JPG)</label>
+          <input type="file" class="form-input" id="doc-file-input" accept="application/pdf,image/*" required>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
+          <button type="button" class="btn btn-secondary" onclick="app.closeModal('modal-upload')">Cancel</button>
+          <button type="submit" class="btn btn-emerald"><i class="fa-solid fa-cloud-arrow-up"></i> Upload & Archive</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- EDIT PROFILE MODAL -->
+  <div class="modal-overlay" id="modal-profile">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Student Profile Settings</h3>
+        <button class="modal-close" onclick="app.closeModal('modal-profile')">&times;</button>
+      </div>
+      <form id="form-profile">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input type="text" class="form-input" id="profile-name" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Student ID Number</label>
+          <input type="text" class="form-input" id="profile-id" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Degree Program / Major</label>
+          <input type="text" class="form-input" id="profile-major" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">University / Institution Name</label>
+          <input type="text" class="form-input" id="profile-uni" required>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
+          <button type="button" class="btn btn-secondary" onclick="app.closeModal('modal-profile')">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-save"></i> Save Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- DOCUMENT PREVIEW MODAL -->
+  <div class="modal-overlay" id="modal-doc-preview">
+    <div class="modal-card doc-viewer-modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="preview-doc-title">Document Preview</h3>
+        <button class="modal-close" onclick="app.closeModal('modal-doc-preview')">&times;</button>
+      </div>
+      <div class="doc-preview-container" id="preview-doc-container">
+        <!-- Iframe or img loaded dynamically -->
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
+        <span id="preview-doc-meta" style="font-size: 0.8rem; color: var(--text-muted);"></span>
+        <div style="display: flex; gap: 0.5rem; align-items: center;">
+          <button id="btn-preview-delete-doc" class="btn btn-danger btn-sm">
+            <i class="fa-solid fa-trash-can"></i> Delete Slip
+          </button>
+          <a id="btn-download-doc" href="#" download class="btn btn-secondary btn-sm">
+            <i class="fa-solid fa-download"></i> Download File
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
